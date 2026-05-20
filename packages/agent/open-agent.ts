@@ -43,6 +43,7 @@ const callOptionsSchema = z.object({
   model: z.custom<OpenAgentModelInput>().optional(),
   subagentModel: z.custom<OpenAgentModelInput>().optional(),
   customInstructions: z.string().optional(),
+  conversationId: z.string().optional(),
   skills: z.custom<SkillMetadata[]>().optional(),
 });
 
@@ -137,6 +138,7 @@ export const openAgent = new ToolLoopAgent({
         skills,
         model: callModel,
         subagentModel,
+        conversationId: options.conversationId,
       },
     };
   },

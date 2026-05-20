@@ -710,6 +710,7 @@ export async function runAgentWorkflow(options: Options) {
     const agentOptions: OpenAgentCallOptions = {
       ...modelRuntime.agentOptions,
       ...options.agentOptions,
+      conversationId: chatId,
       sandbox: {
         state: runtime.sandboxState,
         workingDirectory: runtime.workingDirectory,
@@ -1015,6 +1016,7 @@ const runAgentStep = async (
 
   const stepStartedAt = new Date();
   const { webAgent } = await import("@/app/config");
+  const { getIntrospectionTelemetry } = await import("@open-agents/agent");
 
   const abortController = new AbortController();
   const stopMonitor = startStopMonitor(workflowRunId, abortController);
@@ -1044,6 +1046,10 @@ const runAgentStep = async (
       messages,
       options: agentOptions,
       abortSignal: abortController.signal,
+      experimental_telemetry: getIntrospectionTelemetry({
+        agentName: "coding-agent",
+        conversationId: chatId,
+      }),
     });
 
     for await (const part of result.toUIMessageStream<WebAgentUIMessage>({

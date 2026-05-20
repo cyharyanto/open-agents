@@ -11,6 +11,7 @@ import {
   SUBAGENT_TYPES,
 } from "../subagents/registry";
 import { SUBAGENT_STEP_LIMIT } from "../subagents/constants";
+import { getIntrospectionTelemetry } from "../instrumentation";
 import { sumLanguageModelUsage } from "../usage";
 import { getSandboxContext, getSubagentModel } from "./utils";
 
@@ -94,6 +95,13 @@ IMPORTANT:
     const subagentModelId = typeof model === "string" ? model : model.modelId;
 
     const subagent = SUBAGENT_REGISTRY[subagentType].agent;
+    const conversationId =
+      typeof experimental_context === "object" &&
+      experimental_context !== null &&
+      "conversationId" in experimental_context &&
+      typeof experimental_context.conversationId === "string"
+        ? experimental_context.conversationId
+        : undefined;
 
     const result = await subagent.stream({
       prompt:
@@ -105,6 +113,10 @@ IMPORTANT:
         model,
       },
       abortSignal,
+      experimental_telemetry: getIntrospectionTelemetry({
+        agentName: `${subagentType}-subagent`,
+        conversationId,
+      }),
     });
 
     const startedAt = Date.now();
