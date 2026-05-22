@@ -7,6 +7,7 @@ import {
   gateway,
   type ProviderOptionsByProvider,
 } from "./models";
+import { createAgentTelemetry } from "./instrumentation";
 
 import type { SkillMetadata } from "./skills/types";
 import { buildSystemPrompt } from "./system-prompt";
@@ -43,6 +44,7 @@ const callOptionsSchema = z.object({
   model: z.custom<OpenAgentModelInput>().optional(),
   subagentModel: z.custom<OpenAgentModelInput>().optional(),
   customInstructions: z.string().optional(),
+  conversationId: z.string().optional(),
   skills: z.custom<SkillMetadata[]>().optional(),
 });
 
@@ -127,6 +129,10 @@ export const openAgent = new ToolLoopAgent({
     return {
       ...settings,
       model: callModel,
+      experimental_telemetry: createAgentTelemetry({
+        agentName: "openAgent",
+        conversationId: options.conversationId,
+      }),
       tools: addCacheControl({
         tools: settings.tools ?? tools,
         model: callModel,
@@ -137,6 +143,7 @@ export const openAgent = new ToolLoopAgent({
         skills,
         model: callModel,
         subagentModel,
+        conversationId: options.conversationId,
       },
     };
   },

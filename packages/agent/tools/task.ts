@@ -91,6 +91,7 @@ IMPORTANT:
   ) {
     const sandboxContext = getSandboxContext(experimental_context, "task");
     const model = getSubagentModel(experimental_context, "task");
+    const conversationId = getConversationId(experimental_context);
     const subagentModelId = typeof model === "string" ? model : model.modelId;
 
     const subagent = SUBAGENT_REGISTRY[subagentType].agent;
@@ -103,6 +104,7 @@ IMPORTANT:
         instructions,
         sandbox: sandboxContext.sandbox,
         model,
+        conversationId,
       },
       abortSignal,
     });
@@ -180,3 +182,16 @@ IMPORTANT:
 });
 
 export type TaskToolUIPart = UIToolInvocation<typeof taskTool>;
+
+function getConversationId(experimentalContext: unknown): string | undefined {
+  if (
+    experimentalContext &&
+    typeof experimentalContext === "object" &&
+    "conversationId" in experimentalContext &&
+    typeof experimentalContext.conversationId === "string"
+  ) {
+    return experimentalContext.conversationId;
+  }
+
+  return undefined;
+}

@@ -1,6 +1,7 @@
 import type { LanguageModel } from "ai";
 import { gateway, stepCountIs, ToolLoopAgent } from "ai";
 import { z } from "zod";
+import { createAgentTelemetry } from "../instrumentation";
 import { bashTool } from "../tools/bash";
 import { globTool } from "../tools/glob";
 import { grepTool } from "../tools/grep";
@@ -54,6 +55,7 @@ const callOptionsSchema = z.object({
     .custom<SandboxExecutionContext["sandbox"]>()
     .describe("Sandbox for file system and shell operations"),
   model: z.custom<LanguageModel>().describe("Language model for this subagent"),
+  conversationId: z.string().optional(),
 });
 
 export type ExecutorCallOptions = z.infer<typeof callOptionsSchema>;
@@ -81,6 +83,10 @@ export const executorSubagent = new ToolLoopAgent({
     return {
       ...settings,
       model,
+      experimental_telemetry: createAgentTelemetry({
+        agentName: "executorSubagent",
+        conversationId: options.conversationId,
+      }),
       instructions: `${EXECUTOR_SYSTEM_PROMPT}
 
 ${SUBAGENT_WORKING_DIR}
@@ -95,6 +101,7 @@ ${SUBAGENT_REMINDER}`,
       experimental_context: {
         sandbox,
         model,
+        conversationId: options.conversationId,
       },
     };
   },
