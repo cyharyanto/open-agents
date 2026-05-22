@@ -4,8 +4,8 @@ import {
   requireOwnedSessionChat,
 } from "@/app/api/sessions/_lib/session-context";
 import {
+  compareAndSetChatActiveStreamId,
   deleteChatMessageAndFollowing,
-  updateChatActiveStreamId,
 } from "@/lib/db/sessions";
 import {
   isManagedTemplateTrialUser,
@@ -62,7 +62,7 @@ export async function DELETE(req: Request, context: RouteContext) {
     }
 
     // Workflow is terminal or not found — clear the stale activeStreamId.
-    await updateChatActiveStreamId(chatId, null);
+    await compareAndSetChatActiveStreamId(chatId, chat.activeStreamId, null);
   }
 
   const result = await deleteChatMessageAndFollowing(chatId, messageId);

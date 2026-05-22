@@ -63,13 +63,21 @@ mock.module("@/app/api/sessions/_lib/session-context", () => ({
 }));
 
 let mockWorkflowStatus = "running";
+const compareAndSetCalls: Array<[string, string | null, string | null]> = [];
 
 mock.module("@/lib/db/sessions", () => ({
   deleteChatMessageAndFollowing: async (chatId: string, messageId: string) => {
     deleteCalls.push({ chatId, messageId });
     return deleteResult;
   },
-  updateChatActiveStreamId: async () => {},
+  compareAndSetChatActiveStreamId: async (
+    chatId: string,
+    expected: string | null,
+    next: string | null,
+  ) => {
+    compareAndSetCalls.push([chatId, expected, next]);
+    return true;
+  },
 }));
 
 mock.module("workflow/api", () => ({
@@ -114,6 +122,7 @@ describe("/api/sessions/[sessionId]/chats/[chatId]/messages/[messageId]", () => 
       deletedMessageIds: ["message-2", "message-3"],
     };
     deleteCalls.length = 0;
+    compareAndSetCalls.length = 0;
     mockWorkflowStatus = "running";
   });
 
@@ -214,7 +223,36 @@ describe("/api/sessions/[sessionId]/chats/[chatId]/messages/[messageId]", () => 
     expect(body.error).toBe(
       "Cannot delete messages while a response is streaming",
     );
+    expect(compareAndSetCalls).toEqual([]);
     expect(deleteCalls).toHaveLength(0);
+  });
+
+  test("clears stale active stream with compare-and-set before deleting", async () => {
+    ownedSessionChatResult = {
+      ok: true,
+      sessionRecord: { id: "session-1" },
+      chat: {
+        id: "chat-1",
+        sessionId: "session-1",
+        activeStreamId: "stream-1",
+      },
+    };
+    mockWorkflowStatus = "completed";
+    const { DELETE } = await routeModulePromise;
+
+    const response = await DELETE(
+      new Request(
+        "http://localhost/api/sessions/session-1/chats/chat-1/messages/message-2",
+        {
+          method: "DELETE",
+        },
+      ),
+      createContext(),
+    );
+
+    expect(response.status).toBe(200);
+    expect(compareAndSetCalls).toEqual([["chat-1", "stream-1", null]]);
+    expect(deleteCalls).toEqual([{ chatId: "chat-1", messageId: "message-2" }]);
   });
 
   test("returns 404 when message is not found", async () => {
