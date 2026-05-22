@@ -1014,7 +1014,10 @@ const runAgentStep = async (
   "use step";
 
   const stepStartedAt = new Date();
-  const { webAgent } = await import("@/app/config");
+  const [{ webAgent }, { getIntrospectionAISDKIntegration }] = await Promise.all([
+    import("@/app/config"),
+    import("@open-agents/agent/instrumentation"),
+  ]);
 
   const abortController = new AbortController();
   const stopMonitor = startStopMonitor(workflowRunId, abortController);
@@ -1040,10 +1043,24 @@ const runAgentStep = async (
     let totalMessageUsage = existingTotalMessageUsage;
     let totalMessageCost = existingTotalMessageCost;
 
+    const introspection = getIntrospectionAISDKIntegration();
     const result = await webAgent.stream({
       messages,
       options: agentOptions,
       abortSignal: abortController.signal,
+      experimental_telemetry: introspection
+        ? {
+            isEnabled: true,
+            functionId: "open-agent",
+            metadata: {
+              "gen_ai.conversation.id": chatId,
+              "open_agents.session.id": sessionId,
+              "open_agents.workflow_run.id": workflowRunId,
+              "open_agents.step.number": stepNumber,
+            },
+            integrations: [introspection],
+          }
+        : undefined,
     });
 
     for await (const part of result.toUIMessageStream<WebAgentUIMessage>({
