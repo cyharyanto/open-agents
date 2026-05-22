@@ -94,6 +94,13 @@ IMPORTANT:
     const subagentModelId = typeof model === "string" ? model : model.modelId;
 
     const subagent = SUBAGENT_REGISTRY[subagentType].agent;
+    const conversationId =
+      typeof experimental_context === "object" &&
+      experimental_context !== null &&
+      "conversationId" in experimental_context &&
+      typeof experimental_context.conversationId === "string"
+        ? experimental_context.conversationId
+        : undefined;
 
     const result = await subagent.stream({
       prompt:
@@ -103,6 +110,7 @@ IMPORTANT:
         instructions,
         sandbox: sandboxContext.sandbox,
         model,
+        conversationId,
       },
       abortSignal,
     });

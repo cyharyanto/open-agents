@@ -224,6 +224,7 @@ async function resolveChatModelRuntime(params: {
         ? { subagentModel: subagentModelSelection }
         : {}),
       customInstructions: assistantFileLinkPrompt,
+      conversationId: params.chatId,
     },
     autoCommitEnabled,
     autoCreatePrEnabled,
@@ -717,6 +718,7 @@ export async function runAgentWorkflow(options: Options) {
         environmentDetails: runtime.environmentDetails,
       },
       ...(runtime.skills.length > 0 ? { skills: runtime.skills } : {}),
+      conversationId: chatId,
     };
     sandboxState = runtime.sandboxState;
 
