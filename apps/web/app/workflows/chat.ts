@@ -1042,7 +1042,7 @@ const runAgentStep = async (
 
     const result = await webAgent.stream({
       messages,
-      options: agentOptions,
+      options: { ...agentOptions, conversationId: chatId },
       abortSignal: abortController.signal,
     });
 

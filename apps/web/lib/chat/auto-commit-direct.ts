@@ -9,7 +9,7 @@ import {
   withTemporaryGitHubAuth,
 } from "@open-agents/sandbox";
 import { generateText } from "ai";
-import { gateway } from "@open-agents/agent";
+import { createIntrospectionTelemetry, gateway } from "@open-agents/agent";
 import { updateSession } from "@/lib/db/sessions";
 import { generateBranchName, isSafeBranchName } from "@/lib/git/helpers";
 import {
@@ -252,6 +252,9 @@ async function generateCommitMessage(
 
     const result = await generateText({
       model: gateway("anthropic/claude-haiku-4.5"),
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "Auto Commit Message Generator",
+      }),
       prompt: `Generate a concise git commit message for these changes. Use conventional commit format (e.g., "feat:", "fix:", "refactor:"). One line only, max 72 characters.
 
 Session context: ${sessionTitle}

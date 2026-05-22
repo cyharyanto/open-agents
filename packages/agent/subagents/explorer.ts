@@ -12,6 +12,7 @@ import {
   SUBAGENT_STEP_LIMIT,
   SUBAGENT_WORKING_DIR,
 } from "./constants";
+import { createIntrospectionTelemetry } from "../instrumentation";
 
 const EXPLORER_REMINDER = `## REMINDER
 - You CANNOT ask questions - no one will respond
@@ -69,6 +70,7 @@ const callOptionsSchema = z.object({
     .custom<SandboxExecutionContext["sandbox"]>()
     .describe("Sandbox for file system and shell operations"),
   model: z.custom<LanguageModel>().describe("Language model for this subagent"),
+  conversationId: z.string().optional(),
 });
 
 export type ExplorerCallOptions = z.infer<typeof callOptionsSchema>;
@@ -105,6 +107,10 @@ ${options.task}
 ${options.instructions}
 
 ${EXPLORER_REMINDER}`,
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "Explorer",
+        conversationId: options.conversationId,
+      }),
       experimental_context: {
         sandbox,
         model,

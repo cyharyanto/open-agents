@@ -10,6 +10,7 @@ import {
 
 import type { SkillMetadata } from "./skills/types";
 import { buildSystemPrompt } from "./system-prompt";
+import { createIntrospectionTelemetry } from "./instrumentation";
 import {
   askUserQuestionTool,
   bashTool,
@@ -42,6 +43,7 @@ const callOptionsSchema = z.object({
   sandbox: z.custom<AgentSandboxContext>(),
   model: z.custom<OpenAgentModelInput>().optional(),
   subagentModel: z.custom<OpenAgentModelInput>().optional(),
+  conversationId: z.string().optional(),
   customInstructions: z.string().optional(),
   skills: z.custom<SkillMetadata[]>().optional(),
 });
@@ -132,11 +134,16 @@ export const openAgent = new ToolLoopAgent({
         model: callModel,
       }),
       instructions,
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "Open Agent",
+        conversationId: options.conversationId,
+      }),
       experimental_context: {
         sandbox,
         skills,
         model: callModel,
         subagentModel,
+        conversationId: options.conversationId,
       },
     };
   },

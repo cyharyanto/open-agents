@@ -7,6 +7,7 @@ import { grepTool } from "../tools/grep";
 import { readFileTool } from "../tools/read";
 import { editFileTool, writeFileTool } from "../tools/write";
 import type { SandboxExecutionContext } from "../types";
+import { createIntrospectionTelemetry } from "../instrumentation";
 import {
   SUBAGENT_BASH_RULES,
   SUBAGENT_COMPLETE_TASK_RULES,
@@ -54,6 +55,7 @@ const callOptionsSchema = z.object({
     .custom<SandboxExecutionContext["sandbox"]>()
     .describe("Sandbox for file system and shell operations"),
   model: z.custom<LanguageModel>().describe("Language model for this subagent"),
+  conversationId: z.string().optional(),
 });
 
 export type ExecutorCallOptions = z.infer<typeof callOptionsSchema>;
@@ -92,6 +94,10 @@ ${options.task}
 ${options.instructions}
 
 ${SUBAGENT_REMINDER}`,
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "Executor",
+        conversationId: options.conversationId,
+      }),
       experimental_context: {
         sandbox,
         model,

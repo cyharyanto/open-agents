@@ -6,6 +6,7 @@ import type { CheckRun } from "@/lib/github/pulls";
 import { getUserGitHubToken } from "@/lib/github/token";
 import { checkRateLimit, rateLimitKey } from "@/lib/rate-limit";
 import { Octokit } from "@octokit/rest";
+import { createIntrospectionTelemetry } from "@open-agents/agent";
 import { gateway, generateText } from "ai";
 
 type RouteContext = {
@@ -158,6 +159,9 @@ async function compactLog(rawLog: string): Promise<string> {
 
   const result = await generateText({
     model: gateway("anthropic/claude-haiku-4.5"),
+    experimental_telemetry: createIntrospectionTelemetry({
+      agentName: "Check Log Summarizer",
+    }),
     system: LOG_SUMMARIZATION_PROMPT,
     prompt: logInput,
   });

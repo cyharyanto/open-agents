@@ -1,5 +1,5 @@
 import type { Sandbox } from "@open-agents/sandbox";
-import { gateway } from "@open-agents/agent";
+import { createIntrospectionTelemetry, gateway } from "@open-agents/agent";
 import { generateText, NoObjectGeneratedError, Output } from "ai";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -302,6 +302,9 @@ export async function generatePullRequestContentFromSandbox(
   try {
     const { output } = await generateText({
       model: gateway("anthropic/claude-haiku-4.5"),
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "Pull Request Content Generator",
+      }),
       output: Output.object({
         schema: prContentSchema,
       }),
