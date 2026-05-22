@@ -717,6 +717,7 @@ export async function runAgentWorkflow(options: Options) {
         environmentDetails: runtime.environmentDetails,
       },
       ...(runtime.skills.length > 0 ? { skills: runtime.skills } : {}),
+      conversationId: options.chatId,
     };
     sandboxState = runtime.sandboxState;
 

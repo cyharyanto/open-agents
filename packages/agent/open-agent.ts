@@ -2,6 +2,7 @@ import type { SandboxState } from "@open-agents/sandbox";
 import { stepCountIs, ToolLoopAgent, type ToolSet } from "ai";
 import { z } from "zod";
 import { addCacheControl } from "./context-management";
+import { createAgentTelemetry } from "./instrumentation";
 import {
   type GatewayModelId,
   gateway,
@@ -44,6 +45,7 @@ const callOptionsSchema = z.object({
   subagentModel: z.custom<OpenAgentModelInput>().optional(),
   customInstructions: z.string().optional(),
   skills: z.custom<SkillMetadata[]>().optional(),
+  conversationId: z.string(),
 });
 
 export type OpenAgentCallOptions = z.infer<typeof callOptionsSchema>;
@@ -132,11 +134,16 @@ export const openAgent = new ToolLoopAgent({
         model: callModel,
       }),
       instructions,
+      experimental_telemetry: createAgentTelemetry({
+        agentName: "coding-agent",
+        conversationId: options.conversationId,
+      }),
       experimental_context: {
         sandbox,
         skills,
         model: callModel,
         subagentModel,
+        conversationId: options.conversationId,
       },
     };
   },

@@ -6,6 +6,7 @@ import { globTool } from "../tools/glob";
 import { grepTool } from "../tools/grep";
 import { readFileTool } from "../tools/read";
 import { editFileTool, writeFileTool } from "../tools/write";
+import { createAgentTelemetry } from "../instrumentation";
 import type { SandboxExecutionContext } from "../types";
 import {
   SUBAGENT_BASH_RULES,
@@ -84,6 +85,7 @@ const callOptionsSchema = z.object({
     .custom<SandboxExecutionContext["sandbox"]>()
     .describe("Sandbox for file system and shell operations"),
   model: z.custom<LanguageModel>().describe("Language model for this subagent"),
+  conversationId: z.string(),
 });
 
 export type DesignCallOptions = z.infer<typeof callOptionsSchema>;
@@ -122,9 +124,14 @@ ${options.task}
 ${options.instructions}
 
 ${SUBAGENT_REMINDER}`,
+      experimental_telemetry: createAgentTelemetry({
+        agentName: "design-subagent",
+        conversationId: options.conversationId,
+      }),
       experimental_context: {
         sandbox,
         model,
+        conversationId: options.conversationId,
       },
     };
   },

@@ -20,6 +20,28 @@ function isAgentContext(value: unknown): value is AgentContext {
  * @param directory - The directory that should contain the path
  * @returns true if filePath is within or equal to directory
  */
+
+export function getAgentContext(
+  experimental_context: unknown,
+  toolName?: string,
+): AgentContext {
+  const context = isAgentContext(experimental_context)
+    ? experimental_context
+    : undefined;
+  if (!context?.sandbox || !context.model || !context.conversationId) {
+    const toolInfo = toolName ? ` (tool: ${toolName})` : "";
+    const contextInfo = context
+      ? `Context keys: ${Object.keys(context).join(", ")}`
+      : "Context is undefined or null";
+    throw new Error(
+      `Agent context not initialized${toolInfo}. ${contextInfo}. ` +
+        "Ensure the agent's prepareCall sets experimental_context with sandbox, model, and conversationId.",
+    );
+  }
+
+  return context;
+}
+
 export function isPathWithinDirectory(
   filePath: string,
   directory: string,

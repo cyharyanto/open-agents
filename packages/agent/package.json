@@ -15,7 +15,8 @@
     "@ai-sdk/openai": "catalog:",
     "@open-agents/sandbox": "workspace:*",
     "ai": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@introspection-sdk/introspection-node": "^0.4.2"
   },
   "devDependencies": {
     "@ai-sdk/devtools": "^0.0.15",
