@@ -86,6 +86,7 @@
       "dependencies": {
         "@ai-sdk/anthropic": "catalog:",
         "@ai-sdk/openai": "catalog:",
+        "@introspection-sdk/introspection-node": "^0.1.0",
         "@open-agents/sandbox": "workspace:*",
         "ai": "catalog:",
         "zod": "catalog:",
