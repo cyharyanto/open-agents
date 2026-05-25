@@ -45,3 +45,13 @@ export function createIntrospectionTelemetry({
     integrations: [integration],
   };
 }
+
+export async function flushIntrospectionTelemetry(): Promise<void> {
+  const integration = getIntrospectionIntegration();
+
+  if (!integration) {
+    return;
+  }
+
+  await integration.forceFlush();
+}
