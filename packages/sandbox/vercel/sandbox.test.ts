@@ -265,7 +265,7 @@ describe("VercelSandbox.exec", () => {
         cmd: "bash",
         args: [
           "-c",
-          "cd '/vercel/sandbox/.'\'' && rm -rf tmp #' && ls",
+          "cd '/vercel/sandbox/.'\\'' && rm -rf tmp #' && ls",
         ],
       }),
     );
