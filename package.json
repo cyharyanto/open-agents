@@ -11,7 +11,8 @@
       "@ai-sdk/anthropic": "^3.0.70",
       "@ai-sdk/openai": "^3.0.53",
       "@ai-sdk/react": "^3.0.167",
-      "zod": "^4.3.6"
+      "zod": "^4.3.6",
+      "@introspection-sdk/introspection-node": "^0.4.2"
     }
   },
   "scripts": {
