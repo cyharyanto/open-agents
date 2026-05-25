@@ -8,7 +8,10 @@ import {
   pruneMessages,
   type UIMessageChunk,
 } from "ai";
-import type { OpenAgentCallOptions } from "@open-agents/agent";
+import {
+  flushIntrospectionTelemetry,
+  type OpenAgentCallOptions,
+} from "@open-agents/agent";
 import { getWorkflowMetadata, getWritable } from "workflow";
 import { getRun } from "workflow/api";
 import { assistantFileLinkPrompt } from "@/lib/assistant-file-links";
@@ -1094,6 +1097,8 @@ const runAgentStep = async (
       await writer.write(part);
       writer.releaseLock();
     }
+
+    await flushIntrospectionTelemetry();
 
     if (responseMessage == null) {
       throw new Error("Agent stream finished without a response message");
