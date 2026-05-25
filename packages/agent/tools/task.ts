@@ -13,6 +13,7 @@ import {
 import { SUBAGENT_STEP_LIMIT } from "../subagents/constants";
 import { sumLanguageModelUsage } from "../usage";
 import { getSandboxContext, getSubagentModel } from "./utils";
+import type { AgentContext } from "../types";
 
 const subagentTypeSchema = z.enum(SUBAGENT_TYPES);
 
@@ -91,6 +92,8 @@ IMPORTANT:
   ) {
     const sandboxContext = getSandboxContext(experimental_context, "task");
     const model = getSubagentModel(experimental_context, "task");
+    const conversationId = (experimental_context as AgentContext | undefined)
+      ?.conversationId;
     const subagentModelId = typeof model === "string" ? model : model.modelId;
 
     const subagent = SUBAGENT_REGISTRY[subagentType].agent;
@@ -103,6 +106,7 @@ IMPORTANT:
         instructions,
         sandbox: sandboxContext.sandbox,
         model,
+        conversationId,
       },
       abortSignal,
     });

@@ -2,6 +2,7 @@ import type { LanguageModel } from "ai";
 import { gateway, stepCountIs, ToolLoopAgent } from "ai";
 import { z } from "zod";
 import { bashTool } from "../tools/bash";
+import { createIntrospectionTelemetry } from "../introspection";
 import { globTool } from "../tools/glob";
 import { grepTool } from "../tools/grep";
 import { readFileTool } from "../tools/read";
@@ -69,6 +70,7 @@ const callOptionsSchema = z.object({
     .custom<SandboxExecutionContext["sandbox"]>()
     .describe("Sandbox for file system and shell operations"),
   model: z.custom<LanguageModel>().describe("Language model for this subagent"),
+  conversationId: z.string().optional(),
 });
 
 export type ExplorerCallOptions = z.infer<typeof callOptionsSchema>;
@@ -94,6 +96,10 @@ export const explorerSubagent = new ToolLoopAgent({
     return {
       ...settings,
       model,
+      experimental_telemetry: createIntrospectionTelemetry({
+        agentName: "explorer",
+        conversationId: options.conversationId,
+      }),
       instructions: `${EXPLORER_SYSTEM_PROMPT}
 
 ${SUBAGENT_WORKING_DIR}
@@ -108,6 +114,7 @@ ${EXPLORER_REMINDER}`,
       experimental_context: {
         sandbox,
         model,
+        conversationId: options.conversationId,
       },
     };
   },
