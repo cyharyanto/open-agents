@@ -6,6 +6,11 @@ export type {
   OpenAgentModelInput,
 } from "./open-agent";
 export { defaultModel, defaultModelLabel, openAgent } from "./open-agent";
+export {
+  type BuildIntrospectionTelemetryOptions,
+  type FlushIntrospectionTelemetryOptions,
+  flushIntrospectionTelemetry,
+} from "./introspection";
 // Skills exports
 export { discoverSkills, parseSkillFrontmatter } from "./skills/discovery";
 export { extractSkillBody, substituteArguments } from "./skills/loader";

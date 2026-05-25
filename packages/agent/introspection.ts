@@ -8,6 +8,12 @@ export interface BuildIntrospectionTelemetryOptions {
   conversationId?: string;
 }
 
+export type FlushIntrospectionTelemetryOptions =
+  BuildIntrospectionTelemetryOptions;
+
+const getIntegrationCacheKey = (functionId: string, conversationId: string) =>
+  `${functionId}:${conversationId}`;
+
 export function buildIntrospectionTelemetry({
   functionId,
   conversationId,
@@ -16,7 +22,7 @@ export function buildIntrospectionTelemetry({
     return undefined;
   }
 
-  const cacheKey = `${functionId}:${conversationId}`;
+  const cacheKey = getIntegrationCacheKey(functionId, conversationId);
   let integration = integrationCache.get(cacheKey);
 
   if (!integration) {
@@ -35,4 +41,31 @@ export function buildIntrospectionTelemetry({
     },
     integrations: [integration],
   };
+}
+
+export async function flushIntrospectionTelemetry({
+  functionId,
+  conversationId,
+}: FlushIntrospectionTelemetryOptions): Promise<void> {
+  if (!conversationId || !process.env.INTROSPECTION_TOKEN) {
+    return;
+  }
+
+  const integration = integrationCache.get(
+    getIntegrationCacheKey(functionId, conversationId),
+  );
+
+  if (!integration) {
+    return;
+  }
+
+  try {
+    await integration.forceFlush();
+  } catch (error) {
+    console.warn("[introspection] Failed to flush telemetry", {
+      functionId,
+      conversationId,
+      error,
+    });
+  }
 }

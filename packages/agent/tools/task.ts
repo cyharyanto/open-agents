@@ -10,6 +10,7 @@ import {
   SUBAGENT_REGISTRY,
   SUBAGENT_TYPES,
 } from "../subagents/registry";
+import { flushIntrospectionTelemetry } from "../introspection";
 import { SUBAGENT_STEP_LIMIT } from "../subagents/constants";
 import { sumLanguageModelUsage } from "../usage";
 import { getSandboxContext, getSubagentModel } from "./utils";
@@ -150,8 +151,15 @@ IMPORTANT:
       }
     }
 
-    const response = await result.response;
-    const finalUsage = usage ?? (await result.usage);
+    const [response, resultUsage] = await Promise.all([
+      result.response,
+      result.usage,
+    ]);
+    const finalUsage = usage ?? resultUsage;
+    await flushIntrospectionTelemetry({
+      functionId: subagentType,
+      conversationId,
+    });
     yield {
       final: response.messages,
       toolCallCount,
