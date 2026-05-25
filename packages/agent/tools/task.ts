@@ -91,6 +91,10 @@ IMPORTANT:
   ) {
     const sandboxContext = getSandboxContext(experimental_context, "task");
     const model = getSubagentModel(experimental_context, "task");
+    const conversationId =
+      typeof experimental_context?.conversationId === "string"
+        ? experimental_context.conversationId
+        : undefined;
     const subagentModelId = typeof model === "string" ? model : model.modelId;
 
     const subagent = SUBAGENT_REGISTRY[subagentType].agent;
@@ -103,6 +107,7 @@ IMPORTANT:
         instructions,
         sandbox: sandboxContext.sandbox,
         model,
+        conversationId,
       },
       abortSignal,
     });
