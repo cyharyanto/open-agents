@@ -1,4 +1,9 @@
 export { type GatewayConfig, type GatewayOptions, gateway } from "./models";
+export {
+  createIntrospectionTelemetry,
+  getIntrospectionAISDKIntegration,
+  type IntrospectionTelemetryOptions,
+} from "./introspection";
 export type {
   AgentModelSelection,
   AgentSandboxContext,
