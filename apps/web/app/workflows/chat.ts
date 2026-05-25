@@ -710,6 +710,7 @@ export async function runAgentWorkflow(options: Options) {
     const agentOptions: OpenAgentCallOptions = {
       ...modelRuntime.agentOptions,
       ...options.agentOptions,
+      conversationId: options.chatId,
       sandbox: {
         state: runtime.sandboxState,
         workingDirectory: runtime.workingDirectory,
