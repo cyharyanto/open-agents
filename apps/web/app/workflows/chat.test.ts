@@ -748,6 +748,33 @@ describe("runAgentWorkflow", () => {
         finishReason: "tool-calls",
       }),
     ]);
+
+    expect(writtenChunks).toEqual(
+      expect.arrayContaining([
+        { type: "text-start", id: "max-steps-exhausted" },
+        expect.objectContaining({
+          type: "text-delta",
+          id: "max-steps-exhausted",
+          delta: expect.stringContaining("reached its step limit"),
+        }),
+        { type: "text-end", id: "max-steps-exhausted" },
+      ]),
+    );
+
+    const persistCalls = spies.persistAssistantMessage.mock
+      .calls as unknown[][];
+    const persistedMessage = persistCalls.at(-1)?.[1] as {
+      parts?: Array<{ type?: string; text?: string }>;
+    };
+
+    expect(persistedMessage.parts).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: "text",
+          text: expect.stringContaining("reached its step limit"),
+        }),
+      ]),
+    );
   });
 
   test("logs full step diagnostics when the agent finishes with reason other", async () => {

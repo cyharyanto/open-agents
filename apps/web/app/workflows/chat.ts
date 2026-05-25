@@ -86,6 +86,9 @@ type ChatModelRuntime = {
 
 type Writable = WritableStream<UIMessageChunk>;
 
+const MAX_STEPS_EXHAUSTED_TEXT =
+  "I stopped before completing because this run reached its step limit. Please send \"continue\" to resume from the last visible state.";
+
 const shouldPauseForToolInteraction = (parts: WebAgentUIMessage["parts"]) =>
   parts.some(
     (part) =>
@@ -793,6 +796,21 @@ export async function runAgentWorkflow(options: Options) {
           totalMessageUsage: totalUsage,
         },
       };
+    }
+
+    if (exhaustedMaxSteps) {
+      pendingAssistantResponse = {
+        ...pendingAssistantResponse,
+        parts: [
+          ...pendingAssistantResponse.parts,
+          { type: "text", text: MAX_STEPS_EXHAUSTED_TEXT },
+        ],
+      };
+      await sendTextMessage(
+        writable,
+        "max-steps-exhausted",
+        MAX_STEPS_EXHAUSTED_TEXT,
+      );
     }
 
     // Persist completed model output before post-finish work so it is not lost
