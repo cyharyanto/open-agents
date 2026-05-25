@@ -400,6 +400,31 @@ describe("tools execute behavior", () => {
     });
   });
 
+  test("bashTool rejects absolute cwd values", async () => {
+    const sandbox = {
+      workingDirectory: "/repo",
+      exec: mock(async () => ({
+        success: true,
+        exitCode: 0,
+        stdout: "ok",
+        stderr: "",
+      })),
+    };
+
+    const result = await bashTool().execute?.(
+      { command: "ls", cwd: "/tmp" },
+      executionOptions(createContext(sandbox)),
+    );
+
+    expect(result).toEqual({
+      success: false,
+      exitCode: null,
+      stdout: "",
+      stderr: "cwd must be a workspace-relative path.",
+    });
+    expect(sandbox.exec).not.toHaveBeenCalled();
+  });
+
   test("commandNeedsApproval flags rm -rf and dotenv commands", () => {
     expect(commandNeedsApproval("ls -la")).toBe(false);
     expect(commandNeedsApproval("git status --short")).toBe(false);

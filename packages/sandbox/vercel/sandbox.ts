@@ -19,6 +19,10 @@ const MAX_PROACTIVE_TIMEOUT_MS = MAX_SDK_TIMEOUT_MS - TIMEOUT_BUFFER_MS;
 const DEFAULT_RECONNECT_TIMEOUT_MS = 300_000; // 5 minutes default timeout for reconnected sandboxes
 const DETACHED_QUICK_FAILURE_WINDOW_MS = 2_000;
 
+function shellEscape(value: string): string {
+  return `'${value.replace(/'/g, "'\\''")}'`;
+}
+
 interface SandboxRouteLike {
   port: number;
 }
@@ -910,7 +914,7 @@ ${hostLine}${portLines}${runtimeEnvLine}`;
 
       const result = await this.session.runCommand({
         cmd: "bash",
-        args: ["-c", `cd "${cwd}" && ${command}`],
+        args: ["-c", `cd ${shellEscape(cwd)} && ${command}`],
         env: this.getCommandEnv(),
         signal,
       });
@@ -964,7 +968,7 @@ ${hostLine}${portLines}${runtimeEnvLine}`;
   ): Promise<{ commandId: string }> {
     const result = await this.session.runCommand({
       cmd: "bash",
-      args: ["-c", `cd "${cwd}" && ${command}`],
+      args: ["-c", `cd ${shellEscape(cwd)} && ${command}`],
       env: this.getCommandEnv(),
       detached: true,
     });

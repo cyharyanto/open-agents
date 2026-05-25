@@ -252,6 +252,25 @@ describe("VercelSandbox.environmentDetails", () => {
 });
 
 describe("VercelSandbox.exec", () => {
+  test("shell-escapes cwd before composing bash command", async () => {
+    const sandbox = await sandboxModule.VercelSandbox.connect("sbx-test", {
+      ports: [3000],
+      remainingTimeout: 0,
+    });
+
+    await sandbox.exec("ls", "/vercel/sandbox/.' && rm -rf tmp #", 5_000);
+
+    expect(runCommandCalls.at(-1)).toEqual(
+      expect.objectContaining({
+        cmd: "bash",
+        args: [
+          "-c",
+          "cd '/vercel/sandbox/.'\'' && rm -rf tmp #' && ls",
+        ],
+      }),
+    );
+  });
+
   test("preserves stderr output from failed commands", async () => {
     runCommandMock = async () => ({
       exitCode: 128,

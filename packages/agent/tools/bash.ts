@@ -2,6 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import * as path from "path";
 import { getSandbox } from "./utils";
+import { resolveWorkspacePath } from "./path-security";
 
 const TIMEOUT_MS = 120_000;
 
@@ -62,6 +63,21 @@ export function commandNeedsApproval(command: string): boolean {
   return SENSITIVE_FILE_PATTERNS.some((pattern) => pattern.test(lowerCommand));
 }
 
+function resolveCommandWorkingDirectory(
+  cwd: string | undefined,
+  workingDirectory: string,
+): string | null {
+  if (!cwd) {
+    return workingDirectory;
+  }
+
+  if (path.isAbsolute(cwd)) {
+    return null;
+  }
+
+  return resolveWorkspacePath(cwd, workingDirectory);
+}
+
 export const bashTool = (options?: ToolOptions) =>
   tool({
     needsApproval: async (args) => {
@@ -120,12 +136,15 @@ EXAMPLES:
       const sandbox = await getSandbox(experimental_context, "bash");
       const workingDirectory = sandbox.workingDirectory;
 
-      // Resolve the working directory
-      const workingDir = cwd
-        ? path.isAbsolute(cwd)
-          ? cwd
-          : path.resolve(workingDirectory, cwd)
-        : workingDirectory;
+      const workingDir = resolveCommandWorkingDirectory(cwd, workingDirectory);
+      if (!workingDir) {
+        return {
+          success: false,
+          exitCode: null,
+          stdout: "",
+          stderr: "cwd must be a workspace-relative path.",
+        };
+      }
 
       // Detached mode: start the command in the background and return immediately
       if (detached) {
