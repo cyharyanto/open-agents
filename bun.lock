@@ -87,7 +87,6 @@
         "@ai-sdk/anthropic": "catalog:",
         "@ai-sdk/openai": "catalog:",
         "@introspection-sdk/introspection-node": "^0.4.2",
-        "@opentelemetry/exporter-trace-otlp-proto": "^0.218.0",
         "@open-agents/sandbox": "workspace:*",
         "ai": "catalog:",
         "zod": "catalog:",
@@ -165,8 +164,6 @@
     "@ai-sdk/openai": ["@ai-sdk/openai@3.0.53", "", { "dependencies": { "@ai-sdk/provider": "3.0.8", "@ai-sdk/provider-utils": "4.0.23" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-Wld+Rbc05KaUn08uBt06eEuwcgalcIFtIl32Yp+GxuZXUQwOb6YeAuq+C6da4ch6BurFoqEaLemJVwjBb7x+PQ=="],
 
     "@introspection-sdk/introspection-node": ["@introspection-sdk/introspection-node@0.4.2", "", { "dependencies": { "@introspection-sdk/types": "0.4.2", "@opentelemetry/api": "^1.9.1", "@opentelemetry/api-logs": "^0.217.0", "@opentelemetry/core": "^2.7.1", "@opentelemetry/exporter-logs-otlp-proto": "^0.217.0", "@opentelemetry/exporter-trace-otlp-proto": "^0.217.0", "@opentelemetry/resources": "^2.7.1", "@opentelemetry/sdk-logs": "^0.217.0", "@opentelemetry/sdk-trace-base": "^2.7.1", "@opentelemetry/semantic-conventions": "^1.41.1", "https-proxy-agent": "^7.0.6" } }, "sha512-Ukvol6VxnAf9osIqGVgfN0Tf/ZHpAjp0f41H+XrZ88rWHZ/Xcv1D+hIReyyZD1XxOmfUk/CCV0/wkmK++Zh/3g=="],
-
-    "@opentelemetry/exporter-trace-otlp-proto": ["@opentelemetry/exporter-trace-otlp-proto@0.218.0", "", { "dependencies": { "@opentelemetry/core": "2.7.1", "@opentelemetry/otlp-exporter-base": "0.218.0", "@opentelemetry/otlp-transformer": "0.218.0", "@opentelemetry/resources": "2.7.1", "@opentelemetry/sdk-trace-base": "2.7.1" } }, "sha512-r1Msf8SNLRmwh9J6XQ5uh82D7CdDWMNHnPB7LAVHjzut0TkSeKc5KcIvr4SvHvfk/xwN5gxC+VLKQ1k0o8PSPw=="],
 
     "@ai-sdk/openai-compatible": ["@ai-sdk/openai-compatible@2.0.47", "", { "dependencies": { "@ai-sdk/provider": "3.0.10", "@ai-sdk/provider-utils": "4.0.27" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-Enm5UlL0zUCrW3792opk5h7hRWxZOZzDe6eQYVFqX9LUOGGCe1h8MZWAGim765nwzgnjlpeYOsuzZmLtRsTPlg=="],
 

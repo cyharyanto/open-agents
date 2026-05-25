@@ -1,4 +1,3 @@
-import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { IntrospectionAISDKIntegration } from "@introspection-sdk/introspection-node";
 
 const SERVICE_NAME = "open-coding-agent";
@@ -9,51 +8,65 @@ export type IntrospectionTelemetryOptions = {
   conversationId?: string;
 };
 
-type ReadableSpan = {
-  attributes?: Record<string, unknown>;
+type TelemetryEvent = {
+  model?: {
+    provider?: string;
+  };
+  stepNumber?: number;
 };
 
-type ExportCallback = (result: { code: number; error?: Error }) => void;
+type AttributeSpan = {
+  setAttribute?: (name: string, value: string) => void;
+};
 
-type SpanExporter = {
-  export: (spans: ReadableSpan[], callback: ExportCallback) => void;
-  shutdown: () => Promise<void>;
+type GenerationState = {
+  rootSpan?: AttributeSpan;
+  stepSpans?: Map<number, AttributeSpan>;
 };
 
 let integration: IntrospectionAISDKIntegration | undefined;
 
-function buildEndpoint(baseUrl: string) {
-  return baseUrl.endsWith("/v1/traces")
-    ? baseUrl
-    : `${baseUrl.replace(/\/$/, "")}/v1/traces`;
+class ProviderNameIntrospectionIntegration extends IntrospectionAISDKIntegration {
+  constructor(
+    options: ConstructorParameters<typeof IntrospectionAISDKIntegration>[0],
+  ) {
+    super(options);
+
+    const onStart = this.onStart;
+    this.onStart = (event: unknown) => {
+      onStart(event);
+      const provider = (event as TelemetryEvent).model?.provider;
+      const generation = (this as unknown as { _generation?: GenerationState })
+        ._generation;
+      setProviderName(generation?.rootSpan, provider);
+    };
+
+    const onStepStart = this.onStepStart;
+    this.onStepStart = (event: unknown) => {
+      onStepStart(event);
+      this.setStepProviderName(event);
+    };
+
+    const onStepFinish = this.onStepFinish;
+    this.onStepFinish = (event: unknown) => {
+      this.setStepProviderName(event);
+      onStepFinish(event);
+    };
+  }
+
+  private setStepProviderName(event: unknown) {
+    const e = event as TelemetryEvent;
+    const generation = (this as unknown as { _generation?: GenerationState })
+      ._generation;
+    const stepNumber = e.stepNumber ?? 0;
+    setProviderName(generation?.stepSpans?.get(stepNumber), e.model?.provider);
+  }
 }
 
-function createProviderNameRewriteExporter(token: string): SpanExporter {
-  const baseUrl = process.env.INTROSPECTION_BASE_URL ?? DEFAULT_BASE_URL;
-  const exporter = new OTLPTraceExporter({
-    url: buildEndpoint(baseUrl),
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-
-  return {
-    export(spans, callback) {
-      for (const span of spans) {
-        const attributes = span.attributes;
-        if (!attributes) {
-          continue;
-        }
-
-        attributes["gen_ai.provider.name"] ??= attributes["gen_ai.system"];
-      }
-
-      exporter.export(spans as Parameters<typeof exporter.export>[0], callback);
-    },
-    shutdown() {
-      return exporter.shutdown();
-    },
-  };
+function setProviderName(span: AttributeSpan | undefined, provider?: string) {
+  if (provider) {
+    span?.setAttribute?.("gen_ai.provider.name", provider);
+  }
 }
 
 export function getIntrospectionAISDKIntegration() {
@@ -62,11 +75,11 @@ export function getIntrospectionAISDKIntegration() {
     return undefined;
   }
 
-  integration ??= new IntrospectionAISDKIntegration({
+  integration ??= new ProviderNameIntrospectionIntegration({
     token,
     serviceName: SERVICE_NAME,
+    baseUrl: process.env.INTROSPECTION_BASE_URL ?? DEFAULT_BASE_URL,
     advanced: {
-      spanExporter: createProviderNameRewriteExporter(token) as never,
       useSimpleSpanProcessor:
         token.startsWith("intro_dev") || token.startsWith("intro_staging"),
     },
